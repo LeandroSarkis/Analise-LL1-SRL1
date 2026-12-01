@@ -53,9 +53,7 @@ python main.py programa.c -a ll1   # só o LL(1)   (opções: ll1, slr1, ambos �
 | `--nucleo` | junto com `--itens`: mostra só o núcleo de cada estado, sem os itens adicionados pelo fecho (a saída cai de ~1600 para ~900 linhas) |
 | `--passos` | execução passo a passo: pilha, próximos tokens e ação |
 | `--arvore` | árvore de derivação |
-| `--exportar PASTA` | grava 4 CSVs (separador `;`, abrem direto no Excel): `tabela_ll1.csv` e `tabela_slr1.csv` (tabelas de análise) e `passos_ll1.csv` e `passos_slr1.csv` (tabela de casamento: passo, pilha, entrada e ação, **completos**, sem truncar). Os passos são do programa analisado, então indique o arquivo: `python main.py teste.c --exportar saida` |
-
-### Opções para a apresentação
+| `--exportar PASTA` | grava 4 CSVs (separador `;`, abrem direto no Excel): `tabela_ll1.csv` e `tabela_slr1.csv` (tabelas de análise) e `passos_ll1.csv` e `passos_slr1.csv` (tabela de casamento: passo, pilha, entrada e ação, **completos**, sem truncar). Os passos são 
 
 | Opção | Efeito |
 |---|---|
@@ -115,36 +113,3 @@ python main.py teste.c --exportar saida                      # cria as tabelas e
 ```bash
 python -m unittest -v
 ```
-
-Cobrem programas válidos e inválidos, ausência de conflitos nas duas gramáticas, detecção de conflitos,
-linha do erro e precedência/associatividade de operadores.
-
-## Roteiro sugerido para a apresentação
-
-1. **Léxico:** `python main.py teste.c --tokens` — tabela de tokens e a cadeia que entra no parser.
-2. **FIRST/FOLLOW:** `python main.py --first-follow --nt expressao,comando,fator` — um recorte que cabe na tela;
-   mostrar a legenda (ε = vazio, $ = fim da entrada). Para a tabela completa, rode sem `--nt`.
-3. **LL(1):** `python main.py teste.c -a ll1 --tabela --nt expressao,lista_comandos` e depois
-   `python main.py teste.c -a ll1 --passos` — pilha com o topo à esquerda, expansões e `casar`.
-4. **SLR(1):** `python main.py -a slr1 --itens --estados 0-3`, `python main.py -a slr1 --tabela --estados 0-3` e
-   `python main.py teste.c -a slr1 --passos` — pilha com o topo à direita, `empilhar` e `reduzir`.
-5. **Erros:** `python main.py exemplos/erro_lexico.c` e `python main.py exemplos/erro_sintatico.c` —
-   o primeiro erro é reportado com linha e (no sintático) os tokens esperados.
-6. **Árvore:** `python main.py teste.c -a ll1 --arvore`.
-
-## Limitações conhecidas
-
-A análise **para no primeiro erro**. O que **não** é aceito:
-
-- **Erro léxico** (caractere inválido): `!` sozinho (só existe `!=`), `%`, `&` e `|` sozinhos (só `&&` e `||`),
-  `.` (acesso a campo) e aspas simples (`'a'`).
-- **Erro sintático**, porque o scanner lê como identificador ou como dois símbolos:
-  - `char` e `void` viram `IDENTIFICADOR` (logo, `void f()` e `char c;` falham); só `int`, `float` e `double` são tipos;
-  - `++`, `--` e `+=` não existem: `i++` é lido como dois `+`. No `for`, o incremento deve ser uma atribuição (`i = i + 1`);
-  - `return;` sem valor, e variáveis globais fora de funções;
-  - `#include "arquivo.h"` com aspas (só `<arquivo.h>`).
-- Corpo de `if`, `while`, `for` e `else` precisa de chaves `{ }`.
-- A checagem de `main` é só um aviso depois da análise (espera exatamente uma função `main`).
-
-Para suportar algo novo, inclua o token em `lexico.py`, o mapeamento em `fluxo_tokens.py` e a regra nas duas gramáticas
-(`gramaticas/ll1.txt` e `gramaticas/slr1.txt`).
